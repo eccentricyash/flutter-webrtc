@@ -237,11 +237,14 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
                         .setUseStereoOutput(true)
                         .setAudioSource(MediaRecorder.AudioSource.MIC);
     } else {
-      boolean useHardwareAudioProcessing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
       boolean useLowLatency = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
-      audioDeviceModuleBuilder.setUseHardwareAcousticEchoCanceler(useHardwareAudioProcessing)
-                        .setUseLowLatency(useLowLatency)
-                        .setUseHardwareNoiseSuppressor(useHardwareAudioProcessing);
+      // Circle temporary fork: force WebRTC software AEC3 by disabling the device hardware
+      // AEC/NS (the built-in AEC is unreliable on some earpieces). Audio source/mode/constraints
+      // untouched. Remove once flutter-webrtc#2104 (the androidUseHardwareAudioProcessing option)
+      // ships upstream and LiveKit bumps its flutter_webrtc pin.
+      audioDeviceModuleBuilder.setUseHardwareAcousticEchoCanceler(false)
+                        .setUseHardwareNoiseSuppressor(false)
+                        .setUseLowLatency(useLowLatency);
     }
 
     // Configure audio sample rates if specified
